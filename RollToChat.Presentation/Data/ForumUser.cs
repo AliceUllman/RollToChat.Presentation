@@ -7,7 +7,6 @@ namespace RollToChat.Presentation.Data
     {
         public string Bio { get; set; }
         public string ProfilePictureUrl { get; set; }
-        public DateTime CreatedAt { get; set; }
     }
 
 }
