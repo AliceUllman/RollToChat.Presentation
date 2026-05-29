@@ -10,7 +10,7 @@ using RollToChat.Presentation.Components.Account.Pages;
 using RollToChat.Presentation.Components.Account.Pages.Manage;
 using RollToChat.Presentation.Data;
 
-namespace Microsoft.AspNetCore.Routing
+namespace RollToChat.Presentation.Components.Account
 {
     internal static class IdentityComponentsEndpointRouteBuilderExtensions
     {
