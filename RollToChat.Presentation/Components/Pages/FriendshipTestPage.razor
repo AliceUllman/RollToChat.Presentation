@@ -1,0 +1,105 @@
+﻿@page "/friendship-test"
+@using Microsoft.AspNetCore.Identity
+@using RollToChat.Presentation.Api
+@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Services
+@inject UserManager<ForumUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject FriendService FriendshipService
+
+<h3>Friendship Test Page</h3>
+
+@if (currentUser == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p>Logged in as: <strong>@currentUser.UserName</strong></p>
+
+    <hr />
+
+    <h4>Your Friends</h4>
+    @if (friendships == null || !friendships.Any())
+    {
+        <p>haha L No friends</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var f in friendships)
+            {
+                <li>@f.UserId — @f.FriendId (since @f.CreatedAt.ToShortDateString())</li>
+            }
+        </ul>
+    }
+
+    <hr />
+
+    <h4>All Users</h4>
+    @if (allUsers == null)
+    {
+        <p>Loading users...</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var user in allUsers)
+            {
+                @if (user.Id != currentUser.Id)
+                {
+                    <li>
+                        @user.UserName
+                        @if (!friendships.Any(f => f.UserId == user.Id || f.FriendId == user.Id))
+                        {
+                            <button @onclick="() => AddFriend(user.Id)">Add Friend</button>
+                        }
+                        else
+                        {
+                            <span>Already friends</span>
+                        }
+                    </li>
+                }
+            }
+        </ul>
+    }
+    
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <p><em>@statusMessage</em></p>
+    }
+}
+
+@code {
+    private ForumUser currentUser;
+    private List<FriendshipDto> friendships;
+    private List<ForumUser> allUsers;
+    private string statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var claimsPrincipal = authState.User;
+
+        if (claimsPrincipal.Identity.IsAuthenticated)
+        {
+            currentUser = await UserManager.GetUserAsync(claimsPrincipal);
+            await LoadFriendships();
+            //allUsers = await UserService.GetAllUsersPH();
+        }
+    }
+
+    private async Task LoadFriendships()
+    {
+        friendships = await FriendshipService.GetUserFriendsAsync(currentUser.Id);
+    }
+
+    private async Task AddFriend(string friendId)
+    {
+        await FriendshipService.SaveNewFriendshipAsync(currentUser.Id, friendId);
+        statusMessage = $"Friendship created with {friendId}";
+        await LoadFriendships();
+    }
+}

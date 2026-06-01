@@ -1,5 +1,5 @@
 ﻿using RollToChat.Presentation.Api;
-using RollToChat.Presentation.DTO;
+using RollToChat.Presentation.Dto;
 
 namespace RollToChat.Presentation.Services
 {
@@ -13,7 +13,7 @@ namespace RollToChat.Presentation.Services
         {
             _apiClient = apiClient;
         }
-        public async Task<List<FriendshipDto>> GetFriendshipAsync(string userId)
+        public async Task<List<FriendshipDto>> GetUserFriendsAsync(string userId)
         {
             return await _apiClient.GetAsync<List<FriendshipDto>>(UriPath(userId));
         }

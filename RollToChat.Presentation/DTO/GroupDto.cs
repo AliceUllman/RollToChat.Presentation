@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RollToChat.Presentation.DTO
+namespace RollToChat.Presentation.Dto
 {
     public class GroupDto
     {
