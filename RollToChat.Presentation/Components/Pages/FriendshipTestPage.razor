@@ -1,5 +1,6 @@
 ﻿@page "/friendship-test"
 @using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore;
 @using RollToChat.Presentation.Api
 @using RollToChat.Presentation.Dto
 @using RollToChat.Presentation.Data
@@ -7,12 +8,13 @@
 @inject UserManager<ForumUser> UserManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject FriendService FriendshipService
+@rendermode InteractiveServer
 
 <h3>Friendship Test Page</h3>
 
 @if (currentUser == null)
 {
-    <p>Loading...</p>
+    <p>not logged in?</p>
 }
 else
 {
@@ -28,9 +30,10 @@ else
     else
     {
         <ul>
-            @foreach (var f in friendships)
+            @foreach (var fs in friendships)
             {
-                <li>@f.UserId — @f.FriendId (since @f.CreatedAt.ToShortDateString())</li>
+                var friend = allUsers.Where(uf => uf.Id == fs.FriendId).SingleOrDefault();
+                <li> @currentUser.UserName — @friend.UserName (since @fs.CreatedAt.ToShortDateString()) </li>
             }
         </ul>
     }
@@ -49,11 +52,14 @@ else
             {
                 @if (user.Id != currentUser.Id)
                 {
+                    var capturedId = user.Id;
                     <li>
-                        @user.UserName
+                        @user.UserName <br />
+                        id: @capturedId <br />
+
                         @if (!friendships.Any(f => f.UserId == user.Id || f.FriendId == user.Id))
                         {
-                            <button @onclick="() => AddFriend(user.Id)">Add Friend</button>
+                            <button @onclick="() => AddFriend(capturedId)">Add Friend</button>
                         }
                         else
                         {
@@ -64,7 +70,8 @@ else
             }
         </ul>
     }
-    
+
+    <button @onclick="TestClick">Test</button>
 
     @if (!string.IsNullOrEmpty(statusMessage))
     {
@@ -74,7 +81,7 @@ else
 
 @code {
     private ForumUser currentUser;
-    private List<FriendshipDto> friendships;
+    private List<FriendshipDto> friendships = new();
     private List<ForumUser> allUsers;
     private string statusMessage;
 
@@ -87,19 +94,36 @@ else
         {
             currentUser = await UserManager.GetUserAsync(claimsPrincipal);
             await LoadFriendships();
-            //allUsers = await UserService.GetAllUsersPH();
+            allUsers = await UserManager.Users.ToListAsync() ?? new List<ForumUser>();
         }
     }
 
     private async Task LoadFriendships()
     {
         friendships = await FriendshipService.GetUserFriendsAsync(currentUser.Id);
+        Test.msg("user friendships loaded");
+        Test.msg(friendships);
     }
 
     private async Task AddFriend(string friendId)
     {
-        await FriendshipService.SaveNewFriendshipAsync(currentUser.Id, friendId);
-        statusMessage = $"Friendship created with {friendId}";
-        await LoadFriendships();
+        try
+        {
+            await FriendshipService.SaveNewFriendshipAsync(currentUser.Id, friendId);
+            Test.msg("AddFriend tried to use SaveNewFriendshipAsync");
+            statusMessage = $"Friendship created with {friendId}";
+            await LoadFriendships();
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Error: {ex.Message}";
+        }
     }
+
+    private void TestClick()
+    {
+        statusMessage = "button works";
+    }
+
+
 }

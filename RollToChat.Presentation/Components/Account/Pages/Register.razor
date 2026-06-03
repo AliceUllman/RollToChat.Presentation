@@ -6,6 +6,9 @@
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
 @using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Services
+
 
 @inject UserManager<ForumUser> UserManager
 @inject IUserStore<ForumUser> UserStore
@@ -14,6 +17,7 @@
 @inject ILogger<Register> Logger
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
+@inject UserService UserApiService
 
 <PageTitle>Register</PageTitle>
 
@@ -96,11 +100,10 @@
 
         Logger.LogInformation("User created a new account with password.");
 
-        //make api call create user
-
-        //Logger.LogInformation("User synced to API database.");
-
         var userId = await UserManager.GetUserIdAsync(user);
+        ///
+        await SyncUserWithApi(userId, Input.UserName);
+
         var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
         var callbackUrl = NavigationManager.GetUriWithQueryParameters(
@@ -130,6 +133,28 @@
         {
             throw new InvalidOperationException($"Can't create an instance of '{nameof(ForumUser)}'. " +
                 $"Ensure that '{nameof(ForumUser)}' is not an abstract class and has a parameterless constructor.");
+        }
+    }
+
+    private async Task<bool> SyncUserWithApi(string userId, string userName)
+    {
+        try
+        {
+            var userDto = new UserDto
+            {
+                Id = userId,
+                UserName = userName
+            };
+
+            await UserApiService.CreateUserAsync(userDto);
+
+            Logger.LogInformation("User synced to API database.");
+            return true;
+        }
+        catch
+        {
+            Logger.LogInformation("Could not sync User with API database");
+            return false;
         }
     }
 

@@ -7,30 +7,35 @@ namespace RollToChat.Presentation.Services;
 
 public class UserService
 {
-    private readonly UserManager<ForumUser> _userManager;
+    private string UrlPath(string userId) => $"api/users/{userId}";
+    private string UrlPath() => $"api/users";
+
     private readonly IApiClient _apiClient;
 
     public UserService(UserManager<ForumUser> userManager, IApiClient apiClient)
     {
-        _userManager = userManager;
         _apiClient = apiClient;
     }
 
-    public async Task<ForumUser> GetUserAsync(string userId)
+    public async Task<UserDto?> GetUserAsync(string userId)
     {
-        throw new NotImplementedException();
+        var user = await _apiClient.ApiGetAsync<UserDto>(UrlPath(userId));
+        if(user == null)
+        {
+            return null;
+        }
+
+        return user;
     }
 
-    public async Task<List<ForumUser>> GetAllUsersAsync()
+    public async Task<List<UserDto>> GetAllUsersAsync()//is this right?
     {
-        //return await _userManager.Users.ToList();
-        throw new NotImplementedException();
+        return await _apiClient.ApiGetAsync<List<UserDto>>(UrlPath());
     }
 
-    public async Task CreateUserAsync(ForumUser user, string password)
+    public async Task CreateUserAsync(UserDto user)
     {
-        // Should create via Identity then sync to API
-        throw new NotImplementedException();
+        await _apiClient.ApiPostAsync(UrlPath(), user);
     }
 
     public async Task UpdateUserAsync(ForumUser user)

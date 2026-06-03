@@ -15,17 +15,24 @@ namespace RollToChat.Presentation.Services
         }
         public async Task<List<FriendshipDto>> GetUserFriendsAsync(string userId)
         {
-            return await _apiClient.GetAsync<List<FriendshipDto>>(UriPath(userId));
+            var friendships = await _apiClient.ApiGetAsync<List<FriendshipDto>>(UriPath(userId));
+            if (friendships == null)
+            {
+                Test.msg("nullresponse");
+                return new List<FriendshipDto>();
+            }
+            return friendships;
         }
 
         public async Task SaveNewFriendshipAsync(string userId, string friendId)
         {
-            await _apiClient.PostAsync(UriPath(userId), friendId);
+            Test.msg("SaveNewFriendshipAsync used");
+            await _apiClient.ApiPostAsync(UriPath(userId), friendId);
         }
 
         public async Task DeleteFriendshipAsync(string userId, string friendId)
         {
-            await _apiClient.DeleteAsync(UriPath(userId, friendId));
+            await _apiClient.ApiDeleteAsync(UriPath(userId, friendId));
         }
     }
 }

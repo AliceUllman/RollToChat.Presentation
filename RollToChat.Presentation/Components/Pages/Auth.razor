@@ -1,6 +1,16 @@
 ﻿@page "/auth"
 
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Services
+
+@rendermode InteractiveServer
+
+@inject UserService UserApiService
+@inject UserManager<ForumUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 @attribute [Authorize]
 
@@ -11,3 +21,4 @@
 <AuthorizeView>
     Hello @context.User.Identity?.Name!
 </AuthorizeView>
+

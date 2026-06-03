@@ -1,0 +1,99 @@
+﻿@page "/user-test"
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore;
+@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Services
+@inject UserManager<ForumUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject UserService UserService
+
+@rendermode InteractiveServer
+
+<h3>User Test Page</h3>
+
+@if (currentUser == null)
+{
+    <p>not logged in?</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>User id</th>
+                <th>UserName</th>
+                <th>Synced with Api</th>
+                <th>Sync with Api</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in allUsers)
+            {
+                var apiStatus = CheckApiStatus(u.Id);
+                <tr>
+                    <td>u.Id</td>
+                    <td>u.UserName</td>
+                    <td>@apiStatus</td>
+                    <td>@if (!apiStatus)
+                        {
+                            <button @onclick="() => SyncUserWithApi(u.Id, u.UserName)">sync</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <p><em>@statusMessage</em></p>
+}
+
+
+@code {
+    private ForumUser currentUser;
+    private List<ForumUser> allUsers;
+    private List<UserDto> usersFromApi;
+    private string statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var claimsPrincipal = authState.User;
+
+        if (claimsPrincipal.Identity.IsAuthenticated)
+        {
+            currentUser = await UserManager.GetUserAsync(claimsPrincipal);
+            usersFromApi = await UserService.GetAllUsersAsync();
+            allUsers = await UserManager.Users.ToListAsync() ?? new List<ForumUser>();
+        }
+    }
+
+
+    private async Task SyncUserWithApi(string userId, string username)
+    {
+        try
+        {
+            await UserService.CreateUserAsync(new UserDto
+            {
+                Id = userId,
+                UserName = username
+            });
+
+            statusMessage = "User synced to API database.";
+        }
+        catch
+        {
+            statusMessage = "Could not sync User with API database";
+        }
+
+        usersFromApi = await UserService.GetAllUsersAsync();
+    }
+
+    private bool CheckApiStatus(string userId)
+    {
+        return usersFromApi.Any(u => u.Id == userId);
+    }
+}

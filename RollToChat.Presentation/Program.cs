@@ -5,6 +5,7 @@ using RollToChat.Presentation.Api;
 using RollToChat.Presentation.Components;
 using RollToChat.Presentation.Components.Account;
 using RollToChat.Presentation.Data;
+using RollToChat.Presentation.Services;
 
 namespace RollToChat.Presentation;
 
@@ -19,6 +20,8 @@ public class Program
 
         //Dependency Injection here
         builder.Services.AddScoped<IApiClient, ApiClient>();
+        builder.Services.AddScoped<FriendService>();
+        builder.Services.AddScoped<UserService>();
 
         builder.Services.AddHttpClient("ApiClient", client =>
         {

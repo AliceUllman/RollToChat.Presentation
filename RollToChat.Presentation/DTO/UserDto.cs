@@ -11,6 +11,5 @@ namespace RollToChat.Presentation.Dto
         public string Id { get; set; }
         public string UserName { get; set; }
         public DateTime CreatedAt { get; set; }
-        public int FriendCount { get; set; }
     }
 }
