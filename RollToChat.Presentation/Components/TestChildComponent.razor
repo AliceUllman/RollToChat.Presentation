@@ -1,0 +1,12 @@
+﻿<h3>TestChildComponent</h3>
+<button @onclick="TellParent">Change it</button>
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ChangeValue { get; set; }//essentially setting a method/function as a parmeter?
+
+    private async Task TellParent()
+    {
+        await ChangeValue.InvokeAsync("world");
+    }
+}

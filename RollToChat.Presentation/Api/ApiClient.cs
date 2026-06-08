@@ -13,7 +13,7 @@ public class ApiClient : IApiClient
         _client = httpClientFactory.CreateClient("ApiClient"); //creates a client with base url ApiClient //should i have it be RollToChatClient instead maybe?
     }
 
-    public async Task<T> ApiGetAsync<T>(string urlPath) //T tells what method what type to deserialize and return
+    public async Task<T> ApiGetAsync<T>(string urlPath) //T tells the method what type to deserialize and return
     {
         var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
@@ -32,7 +32,8 @@ public class ApiClient : IApiClient
         string json = JsonSerializer.Serialize(data);//converts the T object into a JSON string
         StringContent content = new StringContent(json, Encoding.UTF8, "application/json"); //wraps the JSON string into an HTTP content object that can be sent in a request body.The three args are: StringContent(the content[the serialized json], text encoding[it's an Enum], media type[tells the server to expect JSON])
         //StringContent is a HTTP wrapper, can carry any kind of text (plain text, XML, JSON, etc.).
-        await _client.PostAsync(urlPath, content); //sends a POST request to endpoint with the Serialized and wrapped JSON body attached
+        var http = await _client.PostAsync(urlPath, content); //sends a POST request to endpoint with the Serialized and wrapped JSON body attached
+        //post async returns a response message so i can check it to see if the post was successfully saved in the api
     }
 
     public async Task ApiPutAsync<T>(string urlPath, T data)

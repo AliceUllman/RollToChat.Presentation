@@ -15,7 +15,7 @@ public class CommentDto
     public bool IsPinned { get; set; }
     public bool IsEdited { get; set; }
 
-    public int DisscussionThreadId { get; set; } 
-    public string UserId { get; set; } 
-    public int ParentCommentId { get; set; }
+    public int DiscussionThreadId { get; set; } 
+    public string? UserId { get; set; } 
+    public int? ParentCommentId { get; set; }
 }

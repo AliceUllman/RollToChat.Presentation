@@ -11,7 +11,7 @@ using RollToChat.Presentation.Data;
 namespace RollToChat.Presentation.Migrations
 {
     [DbContext(typeof(RollToChattDbContext))]
-    partial class ApplicationDbContextModelSnapshot : ModelSnapshot
+    partial class RollToChattDbContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
         {

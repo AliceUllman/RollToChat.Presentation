@@ -1,3 +1,86 @@
+
+.layout-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+#site-header {
+    height: 100px;
+    display: flex;
+    justify-content: flex-start;
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    align-items: center;
+    padding: 0 24px;
+    background: white;
+    /*    border-bottom: 1px solid #ccc;*/
+    transition: height 0.3s ease;
+}
+#site-header.shrunk {
+    height: 50px;
+}
+
+#logo-area {
+    position: sticky;
+    top: 0px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#logo-area img {
+    height: 1em;
+    width: auto;
+    transition: height 0.2s ease;
+}
+
+#logo-area h1 {
+    font-size: 3rem;
+    transition: font-size 0.2s ease; /* transition the right property */
+    margin: 0;
+}
+
+#logo-area.shrunk h1 {
+    font-size: 1.2rem; /* target the h1 directly */
+}
+
+.content-wrapper {
+    display: flex;
+    flex: 1;
+}
+
+.top-menu {
+    height: 50px;
+    position: sticky;
+    justify-content: flex-end;
+    top: 0px;
+    background: transparent;
+    padding: 0 24px;
+    z-index: 101;
+}
+
+
+.top-menu-item {
+}
+
+
+
+.wrapper {
+    border-left: 1px solid black;
+    border-top: 1px solid black;
+}
+
+.main-content {
+    flex: 1;
+/*    position: relative;*/
+    padding: 24px;
+    
+}
+
+/*
 .page {
     position: relative;
     display: flex;
@@ -21,20 +104,20 @@ main {
     align-items: center;
 }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-    }
+.top-row ::deep a, .top-row ::deep .btn-link {
+    white-space: nowrap;
+    margin-left: 1.5rem;
+    text-decoration: none;
+}
 
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-    }
+.top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
+    text-decoration: underline;
+}
 
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+.top-row ::deep a:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
 @media (max-width: 640.98px) {
     .top-row {
@@ -75,6 +158,7 @@ main {
         padding-right: 1.5rem !important;
     }
 }
+*/
 
 #blazor-error-ui {
     color-scheme: light only;
@@ -90,9 +174,9 @@ main {
     z-index: 1000;
 }
 
-    #blazor-error-ui .dismiss {
-        cursor: pointer;
-        position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
-    }
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}

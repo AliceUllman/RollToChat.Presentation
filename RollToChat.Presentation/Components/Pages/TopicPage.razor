@@ -1,0 +1,149 @@
+﻿@page "/"
+
+@using Microsoft.AspNetCore.Identity
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Services
+@using RollToChat.Presentation.Components.iduno
+
+@inject CommentApiService CommentApiService
+@inject DiscussionThreadApiService DiscussionThreadApiService
+@inject TopicApiService TopicApiService
+@inject AuthenticationStateProvider Auth
+@inject UserManager<ForumUser> UserManager
+
+@rendermode InteractiveServer
+
+<PageTitle>Topic</PageTitle>
+@if(currentUser == null)
+{
+    <p>login to see topics</p>
+}
+else
+{
+    <div class="container border">
+        <div class="row">
+            <div class="col border">
+                <h3>discussion thread details</h3>
+                @if (selectedThread != null && selectedTopic != null)
+                {
+                    <p>selected thread is @selectedThread.Title you can make a comment</p>
+                    <CommentForm 
+                        OnSubmitted="RefreshCommentList" 
+                        DiscussionThreadId="@selectedThread.Id" 
+                        SelectedTopicId="@selectedTopic.Id"
+                        UserId="@currentUser.Id">
+                    </CommentForm>
+                    @foreach (var comment in comments)
+                    {
+                        <div class="card">
+                            <div>
+                                @comment.Content
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <div class="col-md-auto border">
+                <h2>discussion threads</h2>
+                @if (selectedTopic != null)
+                {
+                    <p>selected topic is @selectedTopic.Name you can make a thread</p>
+                    <DiscussionThreadForm 
+                        OnSubmitted="RefreshThreadList"
+                        SelectedTopicId="@selectedTopic.Id" 
+                        UserId="@currentUser.Id">
+                    </DiscussionThreadForm>
+
+                    @foreach (var thread in threads)
+                    {
+                        <div class="card">
+                            <div class="topic @(thread == selectedThread ? "selected" : "")" @onclick="() => SelectThread(thread)">
+                                @thread.Title
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        
+            <div class="col-md-auto border">
+                <h1>Topics</h1>
+                <div class="border">
+                    <TopicForm 
+                        UserId="@currentUser.Id" 
+                        OnSubmitted="RefreshTopicList">
+                    </TopicForm>
+                </div>
+
+                @foreach (var topic in topics)
+                {
+                    <div class="card">
+                        <div class="topic @(topic == selectedTopic ? "selected" : "")" @onclick="() => SelectTopic(topic)">
+                            @topic.Name
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+
+@code {
+    private DiscussionThreadDto? selectedThread;
+    private TopicZoneDto? selectedTopic;
+    private List<TopicZoneDto> topics = new();
+    private List<DiscussionThreadDto> threads = new();
+    private List<CommentDto> comments = new();
+    private ForumUser currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        topics = await TopicApiService.GetAllTopicsAsync();
+        var authState = await Auth.GetAuthenticationStateAsync();
+        var claimsPrincipal = authState.User;
+
+        if (claimsPrincipal.Identity.IsAuthenticated)
+        {
+            currentUser = await UserManager.GetUserAsync(claimsPrincipal);
+        }
+    }
+
+    private async Task SelectTopic(TopicZoneDto topic)
+    {
+        selectedTopic = topic;
+        RefreshThreadList();
+    }
+
+    private async Task SelectThread(DiscussionThreadDto thread)
+    {
+        selectedThread = thread;
+        RefreshCommentList();
+    }
+
+    async Task RefreshTopicList()
+    {
+
+        topics = await TopicApiService.GetAllTopicsAsync();
+        Test.msg($"{topics.Count} topics loaded");
+        //selectedTopic = null;
+        //Test.msg($"");
+    }
+    async Task RefreshThreadList()
+    {
+        threads = await DiscussionThreadApiService.GetThreadsByTopicAsync(selectedTopic.Id);
+        await InvokeAsync(StateHasChanged);
+        //selectedTopic = null;
+    }
+    async Task RefreshCommentList()
+    {
+        comments = await CommentApiService.GetCommentsByThreadAsync(selectedTopic.Id, selectedThread.Id);
+        //selectedTopic = null;
+    }
+
+    async Task RefreshPage()
+    {
+        await InvokeAsync(StateHasChanged);
+    }
+}

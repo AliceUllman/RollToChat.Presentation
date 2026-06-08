@@ -5,14 +5,14 @@ using RollToChat.Presentation.Dto;
 
 namespace RollToChat.Presentation.Services;
 
-public class UserService
+public class UserApiService
 {
     private string UrlPath(string userId) => $"api/users/{userId}";
-    private string UrlPath() => $"api/users";
+    private string UrlPath() => "api/users";
 
     private readonly IApiClient _apiClient;
 
-    public UserService(UserManager<ForumUser> userManager, IApiClient apiClient)
+    public UserApiService(UserManager<ForumUser> userManager, IApiClient apiClient)
     {
         _apiClient = apiClient;
     }

@@ -4,13 +4,19 @@
 @using RollToChat.Presentation.Dto
 @using RollToChat.Presentation.Data
 @using RollToChat.Presentation.Services
+@using RollToChat.Presentation.Components.Admin
 @inject UserManager<ForumUser> UserManager
 @inject AuthenticationStateProvider AuthenticationStateProvider
-@inject UserService UserService
+@inject UserApiService UserApiService
 
 @rendermode InteractiveServer
 
 <h3>User Test Page</h3>
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <p><em>@statusMessage</em></p>
+}
 
 @if (currentUser == null)
 {
@@ -25,6 +31,7 @@ else
                 <th>UserName</th>
                 <th>Synced with Api</th>
                 <th>Sync with Api</th>
+                <th>MakeAdmin</th>
             </tr>
         </thead>
         <tbody>
@@ -32,30 +39,44 @@ else
             {
                 var apiStatus = CheckApiStatus(u.Id);
                 <tr>
-                    <td>u.Id</td>
-                    <td>u.UserName</td>
+                    <td>@u.Id</td>
+                    <td>@u.UserName</td>
                     <td>@apiStatus</td>
                     <td>@if (!apiStatus)
                         {
                             <button @onclick="() => SyncUserWithApi(u.Id, u.UserName)">sync</button>
                         }
                     </td>
+                    <td>
+                        <AuthorizeView Roles="Admin">
+                            @* testing admin perms *@
+                            <Authorized>
+                                @if (!adminIds.Contains(u.Id))
+                                {
+                                    <button @onclick="() => MakeUserAdmin(u)">Make Admin</button>
+                                }
+                            </Authorized>
+                            <NotAuthorized>
+
+                            </NotAuthorized>
+                        </AuthorizeView>
+                    </td>
                 </tr>
             }
         </tbody>
     </table>
+
+
 }
 
-@if (!string.IsNullOrEmpty(statusMessage))
-{
-    <p><em>@statusMessage</em></p>
-}
+
 
 
 @code {
     private ForumUser currentUser;
-    private List<ForumUser> allUsers;
+    private List<ForumUser> allUsers = new();
     private List<UserDto> usersFromApi;
+    private List<string> adminIds = new();
     private string statusMessage;
 
     protected override async Task OnInitializedAsync()
@@ -66,17 +87,28 @@ else
         if (claimsPrincipal.Identity.IsAuthenticated)
         {
             currentUser = await UserManager.GetUserAsync(claimsPrincipal);
-            usersFromApi = await UserService.GetAllUsersAsync();
+            usersFromApi = await UserApiService.GetAllUsersAsync();
             allUsers = await UserManager.Users.ToListAsync() ?? new List<ForumUser>();
+            await LoadAdminIds();
         }
     }
 
+    private async Task LoadAdminIds()
+    {
+        foreach (var u in allUsers)
+        {
+            if (await UserManager.IsInRoleAsync(u, "Admin"))
+            {
+                adminIds.Add(u.Id);
+            }
+        }
+    }
 
     private async Task SyncUserWithApi(string userId, string username)
     {
         try
         {
-            await UserService.CreateUserAsync(new UserDto
+            await UserApiService.CreateUserAsync(new UserDto
             {
                 Id = userId,
                 UserName = username
@@ -89,11 +121,30 @@ else
             statusMessage = "Could not sync User with API database";
         }
 
-        usersFromApi = await UserService.GetAllUsersAsync();
+        usersFromApi = await UserApiService.GetAllUsersAsync();
     }
 
     private bool CheckApiStatus(string userId)
     {
         return usersFromApi.Any(u => u.Id == userId);
+    }
+
+    private async Task<bool> IsAdmin(ForumUser user)
+    {
+        return await UserManager.IsInRoleAsync(user, "Admin");
+    }
+
+    private async Task MakeUserAdmin(ForumUser user)
+    {
+        await UserManager.AddToRoleAsync(user, "Admin");
+        statusMessage = $"{user.UserName} is now admin";
+        LoadAdminIds();
+    }
+
+    private async Task TakeAwayUserAdmin(ForumUser user)
+    {
+        await UserManager.RemoveFromRoleAsync(user, "Admin");
+        statusMessage = $"{user.UserName} is no longer admin";
+        LoadAdminIds();
     }
 }

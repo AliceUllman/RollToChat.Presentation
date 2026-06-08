@@ -1,0 +1,20 @@
+﻿@using RollToChat.Presentation.Services
+
+@inject CommentApiService CommentApiService
+
+<h3>CommentForm</h3>
+
+<EditForm Model="@NewComment" OnSubmit="@FormSubmitted" FormName="CreateComment">
+
+    <DataAnnotationsValidator />
+    <label for="content">CommentContent</label>
+    <InputText @bind-Value="NewComment.Content" id="content"></InputText>
+
+    <button type="submit">💬</button><!-- i want this button to be inline -->
+
+    <ValidationSummary></ValidationSummary>
+
+</EditForm>
+
+
+@* <textarea @bind="commentText" @oninput="AutoResize" rows="1" style="resize:none; overflow:hidden;" /> *@

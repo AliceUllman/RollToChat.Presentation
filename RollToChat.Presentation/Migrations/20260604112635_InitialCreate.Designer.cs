@@ -12,8 +12,8 @@ using RollToChat.Presentation.Data;
 namespace RollToChat.Presentation.Migrations
 {
     [DbContext(typeof(RollToChattDbContext))]
-    [Migration("20260528130635_UserAdjustment")]
-    partial class UserAdjustment
+    [Migration("20260604112635_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -167,7 +167,6 @@ namespace RollToChat.Presentation.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Bio")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ConcurrencyStamp")
@@ -205,7 +204,6 @@ namespace RollToChat.Presentation.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("ProfilePictureUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecurityStamp")

@@ -1,0 +1,23 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Services
+
+@inject DiscussionThreadApiService DiscussionThreadApiService
+
+<h3>DiscussionThreadForm</h3>
+
+<EditForm Model="@NewDiscussionThread" OnSubmit="@FormSubmitted" FormName="CreateDiscussionThread">
+
+    <DataAnnotationsValidator />
+    <label for="title">ThreadTitle</label>
+    <InputText @bind-Value="NewDiscussionThread.Title" id="title"></InputText><br />
+
+    <label for="content">ThreadContent</label>
+    <InputText @bind-Value="NewDiscussionThread.Content" id="content"></InputText><br />
+
+    <button type="submit">submit</button>
+
+    <ValidationSummary></ValidationSummary>
+
+</EditForm>
+

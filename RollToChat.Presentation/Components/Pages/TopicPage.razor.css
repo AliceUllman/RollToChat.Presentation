@@ -1,0 +1,9 @@
+﻿.topic {
+    cursor: pointer;
+    padding: 8px;
+}
+
+    .topic.selected {
+        background-color: #0078d4;
+        color: darkslategray;
+    }

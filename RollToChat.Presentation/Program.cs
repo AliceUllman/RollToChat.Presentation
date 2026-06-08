@@ -11,7 +11,7 @@ namespace RollToChat.Presentation;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -20,8 +20,11 @@ public class Program
 
         //Dependency Injection here
         builder.Services.AddScoped<IApiClient, ApiClient>();
-        builder.Services.AddScoped<FriendService>();
-        builder.Services.AddScoped<UserService>();
+        builder.Services.AddScoped<FriendApiService>();
+        builder.Services.AddScoped<UserApiService>();
+        builder.Services.AddScoped<TopicApiService>();
+        builder.Services.AddScoped<DiscussionThreadApiService>();
+        builder.Services.AddScoped<CommentApiService>();
 
         builder.Services.AddHttpClient("ApiClient", client =>
         {
@@ -52,15 +55,24 @@ public class Program
             options.SignIn.RequireConfirmedAccount = false;
             options.User.RequireUniqueEmail = false;
         })
+        .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<RollToChattDbContext>()
         .AddSignInManager()
         .AddDefaultTokenProviders();
 
+
         builder.Services.AddSingleton<IEmailSender<ForumUser>, IdentityNoOpEmailSender>();
 
-       
-
         var app = builder.Build();
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            if (!await roleManager.RoleExistsAsync("Admin"))
+                await roleManager.CreateAsync(new IdentityRole("Admin"));
+            if (!await roleManager.RoleExistsAsync("Moderator"))
+                await roleManager.CreateAsync(new IdentityRole("Moderator"));
+        }
 
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())

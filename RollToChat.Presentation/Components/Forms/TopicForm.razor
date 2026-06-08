@@ -1,0 +1,27 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Services
+
+@inject TopicApiService TopicApiService
+
+<h3>TopicForm</h3>
+
+
+<EditForm Model="@NewTopic" OnSubmit="@FormSubmitted" FormName="CreateTopic">
+
+    <DataAnnotationsValidator />
+    <label for="name">TopicName</label>
+    <InputText @bind-Value="NewTopic.Name" id="name"></InputText><br />
+
+    <label for="description">Description</label>
+    <InputText @bind-Value="NewTopic.Description" id="description"></InputText><br />
+
+    <button type="submit">submit</button>
+
+    <ValidationSummary></ValidationSummary>
+
+</EditForm>
+
+@code {
+
+}
