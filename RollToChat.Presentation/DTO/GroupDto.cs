@@ -11,9 +11,9 @@ namespace RollToChat.Presentation.Dto
         public int Id { get; set; }
         public string GroupName { get; set; }
         public DateTime CreatedAt { get; set; }
-        public string CreatorId { get; set; }
+        public string? CreatorId { get; set; }
 
-        public MessageSnippetDto LastMessage { get; set; }
+        public MessageSnippetDto? LastMessage { get; set; }
         public ICollection<GroupMembershipDto> Members { get; set; } = new List<GroupMembershipDto>();
     }
 }

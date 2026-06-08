@@ -15,7 +15,7 @@ public class DiscussionThreadDto
     public DateTime UpdatedAt { get; set; }
     public bool IsPinned { get; set; }
     public bool IsLocked { get; set; }
-    public string CreatorId { get; set; }
+    public string? CreatorId { get; set; }
     public int TopicZoneId { get; set; }
     public int CommentCount { get; set; }
 
