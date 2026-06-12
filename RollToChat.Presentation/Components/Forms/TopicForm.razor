@@ -3,25 +3,35 @@
 @using RollToChat.Presentation.Services
 
 @inject TopicApiService TopicApiService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
-<h3>TopicForm</h3>
+
+@if (isAdmin)
+{
+    @if (addTopicClicked)
+    {
+        <EditForm Model="@NewTopic" OnSubmit="@FormSubmitted" FormName="CreateTopic">
+
+            <DataAnnotationsValidator />
+            <label for="name">TopicName</label>
+            <InputText @bind-Value="NewTopic.Name" id="name"></InputText><br />
+
+            <label for="description">Description</label>
+            <InputText @bind-Value="NewTopic.Description" id="description"></InputText><br />
+            
+            <button @onclick="() => addTopicClicked = false">Go Back</button>
+            <button type="submit">submit</button>
 
 
-<EditForm Model="@NewTopic" OnSubmit="@FormSubmitted" FormName="CreateTopic">
+            <ValidationSummary></ValidationSummary>
 
-    <DataAnnotationsValidator />
-    <label for="name">TopicName</label>
-    <InputText @bind-Value="NewTopic.Name" id="name"></InputText><br />
-
-    <label for="description">Description</label>
-    <InputText @bind-Value="NewTopic.Description" id="description"></InputText><br />
-
-    <button type="submit">submit</button>
-
-    <ValidationSummary></ValidationSummary>
-
-</EditForm>
-
-@code {
+        </EditForm>
+    }
+    else
+    {
+        <button @onclick="() => addTopicClicked = true">+</button>
+    }
 
 }
+
+

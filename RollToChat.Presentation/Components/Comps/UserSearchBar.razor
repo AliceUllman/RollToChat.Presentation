@@ -1,0 +1,36 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using RollToChat.Presentation.Data
+
+@inject UserManager<ForumUser> UserManager
+
+@rendermode InteractiveServer
+
+<div class="d-flex gap-2 p-1">
+    <input class="form-control flex-grow-1" type="text" @bind="searchQuery" placeholder="Search by username…" />
+    <button class="btn btn-primary rounded-pill" @onclick="Search">⌕</button>
+</div>
+
+@code {
+    [Parameter] public EventCallback<List<ForumUser>> OnSearchResults { get; set; }
+
+    private string searchQuery = "";
+
+    private async Task Search()
+    {
+        if (string.IsNullOrWhiteSpace(searchQuery))
+        {
+            await OnSearchResults.InvokeAsync(new List<ForumUser>());
+            return;
+        }
+
+        var results = await UserManager.Users
+            .Where(u => u.UserName != null && u.UserName.Contains(searchQuery))
+            .Take(10)
+            .ToListAsync();
+
+        searchQuery = "";
+
+        await OnSearchResults.InvokeAsync(results);
+    }
+}

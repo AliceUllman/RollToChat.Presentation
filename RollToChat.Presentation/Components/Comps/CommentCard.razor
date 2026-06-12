@@ -1,0 +1,65 @@
+﻿@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Services
+
+@inject ReportApiService ReportApiService
+
+<div class="card mb-2 border-0 shadow-sm">
+    <div class="card-body py-2 px-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white"
+                     style="width: 24px; height: 24px; font-size: 11px; font-weight: 500;">
+                    @UserName[0]
+                </div>
+                <small class="fw-semibold">@UserName</small>
+            </div>
+            <small class="text-muted" style="font-size: 11px;">@Comment.TimeStamp.ToString("MMM d, yyyy")</small>
+        </div>
+        <p class="mb-1 text-muted" style="font-size: 13px;">@Comment.Content</p>
+        <div class="d-flex justify-content-end">
+            <button class="btn btn-link text-danger p-0" style="font-size: 11px;" @onclick="() => OpenReport(Comment.Id)">
+                Report
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<ReportPopUp IsVisible="showReportPopUp"
+             OnCancel="CancelReport"
+             OnSubmit="HandleReportSubmit" />
+
+@code {
+    [Parameter] public string UserName { get; set; }
+    [Parameter] public CommentDto Comment { get; set; }
+    [Parameter] public string CurrentUserId { get; set; }
+
+    private bool showReportPopUp = false;
+    private int commentBeingReportedId;
+
+    private void OpenReport(int commentId)
+    {
+        commentBeingReportedId = commentId;
+        showReportPopUp = true;
+    }
+
+    private void CancelReport()
+    {
+        showReportPopUp = false;
+    }
+
+    private async Task HandleReportSubmit(string reason)
+    {
+        var report = new ReportDto
+        {
+            Reason = reason,
+            ReporterId = CurrentUserId,
+            CommentId = Comment.Id,
+            ReprotedComment = Comment
+        };
+        await ReportApiService.MakeNewReportAsync(report);
+        showReportPopUp = false;
+    }
+
+}
+

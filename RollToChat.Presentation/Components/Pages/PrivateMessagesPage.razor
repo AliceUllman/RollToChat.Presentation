@@ -1,0 +1,227 @@
+﻿@page "/private-messages"
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Components.Comps
+@using RollToChat.Presentation.Services
+@using RollToChat.Presentation.Components.Forms
+
+@attribute [Authorize]
+
+@inject AuthenticationStateProvider Auth
+@inject UserManager<ForumUser> UserManager
+@inject NavigationManager Navigation
+@inject ConversationApiService ConversationService
+@inject MessageApiService MessageService
+
+@rendermode InteractiveServer
+
+<div class="row">
+    <div class="col-3 d-flex flex-column p-0 overflow-hidden">
+
+        @* User profile card *@
+        <UserProfileCard User="currentUser" OnEditProfile="EditProfile" />
+
+        <button @onclick="() => showUserSearch = !showUserSearch">Start a new conversation</button>
+
+
+        @* Conversation list *@
+        <div class="flex-grow-1 overflow-y-auto">
+            @if (conversations == null)
+            {
+                <p class="text-muted p-3">Loading conversations...</p>
+            }
+            else if (!conversations.Any())
+            {
+                <p class="text-muted p-3">No conversations yet.</p>
+            }
+            else
+            {
+                @foreach (var conversation in conversations)
+                {
+                    var otherUserId = conversation.User1Id == currentUser.Id ? conversation.User2Id : conversation.User1Id;
+                    var otherUserName = UserManager.Users.FirstOrDefault(u => u.Id == otherUserId)?.UserName ?? "null user";
+                    <ConversationCard 
+                        Conversation="conversation"
+                        CurrentUser="currentUser"
+                        IsSelected="@(selectedConversation == conversation)"
+                        OnSelect="SelectConversation"
+                        OtherUserName="@otherUserName">
+                    </ConversationCard>
+                }
+            }
+        </div>
+
+
+    </div>
+
+    <div class="col d-flex flex-column p-0 overflow-hidden p-3">
+        @if (showUserSearch)
+        {
+            <UserSearchBar OnSearchResults="HandleSearchResults" />
+            if (searchedUsers != null && searchedUsers.Any())
+            {
+                foreach (var user in searchedUsers)
+                {
+                    <div class="d-flex gap-2 p-2">
+                        @user.UserName
+                        @if (!conversations.Any(c =>
+                             (c.User1Id == currentUser.Id && c.User2Id == user.Id) ||
+                             (c.User1Id == user.Id && c.User2Id == currentUser.Id))
+                        )
+                        {
+                            <button class="btn btn-primary btn-sm w-auto ms-auto " @onclick="() => StartConversation(user)">Start Conversation</button>
+                        }
+                    </div>
+
+                }
+            }
+        }
+        else if (showChat)
+        {
+            <div class="overflow-auto" style="height: 70vh; scrollbar-width: none;">
+                @if (messagesInConversation != null || messagesInConversation.Any())
+                {
+                    foreach (var message in messagesInConversation)
+                    {
+                        var senderName = UserManager.Users.FirstOrDefault(u => u.Id == message.SenderId)?.UserName ?? "null user";
+                        <MessageBubble 
+                            Message="@message" 
+                            sentByCurrentUser="@(currentUser.Id == message.SenderId)" 
+                            UserName="@senderName"/>
+
+                    }      
+                }
+            </div>
+            <div class="d-flex flex-column p-2">
+                <MessageForm UserId="@currentUser.Id"
+                             SelectedConversationId="selectedConversation.Id"
+                             OnSubmitted="SendMessage" />
+            </div>
+        }
+        
+    </div>
+</div>
+
+
+@code{
+    private ConversationDto? selectedConversation { get; set; }
+    private List<PrivateMessageDto> messagesInConversation { get; set; }
+
+    private List<ConversationDto> conversations { get; set; } = new();
+
+    private ForumUser currentUser { get; set; }
+
+    private List<ForumUser>? searchedUsers { get; set; }
+
+    private bool showUserSearch { get; set; } = false;
+    private bool showChat { get; set; } = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await Auth.GetAuthenticationStateAsync();
+        var claimsPrincipal = authState.User;
+
+        currentUser = await UserManager.GetUserAsync(claimsPrincipal);
+        conversations = await LoadConversationsAsync();
+    }
+
+    public async Task SelectConversation(ConversationDto convo)
+    {
+        selectedConversation = convo;
+        messagesInConversation = await LoadMessagesAsync(convo.Id);
+        showUserSearch = false;
+        showChat = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task EditProfile()
+    {
+        //send to the page 
+    }
+
+    public async Task StartNewConversation()
+    {
+        showUserSearch = true;
+        showChat = false;
+        await InvokeAsync(StateHasChanged);
+    }
+    public async Task HandleSearchResults(List<ForumUser> searchResult)
+    {
+        searchedUsers = searchResult;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task StartConversation(ForumUser user)
+    {
+        var conversation = new ConversationDto
+        {
+            User1Id = currentUser.Id,
+            User2Id = user.Id
+        };
+
+        await ConversationService.SaveNewConversationAsync(currentUser.Id, conversation);
+        searchedUsers = null;
+        conversations = await LoadConversationsAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task UpdateLastMessage(ConversationDto conversation, PrivateMessageDto message)
+    {
+        conversation.LastMessage =
+        new MessageSnippetDto {
+            Id = message.Id,
+            Content = message.Content,
+            UpdatedAt = message.UpdatedAt,
+            SenderId = message.SenderId
+        };
+                    
+        await ConversationService.UpdateConversationAsync(currentUser.Id, conversation);
+    }
+
+    public async Task SendMessage()
+    {
+        if (currentUser.Id != null && selectedConversation != null)
+        {
+            var message = new PrivateMessageDto
+                {
+                    ConversationId = selectedConversation.Id,
+                    SenderId = currentUser.Id
+                };
+
+            // await UpdateLastMessage(selectedConversation, message);
+
+            // i wanted the conversation cards to show the latest sent message but there's some kind of problem with how im 
+            // handling it and it is too late to figure out what im doing wrong to make it work right now
+
+        }
+        messagesInConversation = await LoadMessagesAsync(selectedConversation.Id);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async Task<List<PrivateMessageDto>> LoadMessagesAsync(int conversationId)
+    {
+        if (currentUser.Id != null && selectedConversation != null)
+        {
+            var messages = await MessageService.GetByConversationAsync(currentUser.Id, conversationId);
+            foreach (var message in messages)
+            {
+               if (message.SenderId != currentUser.Id && message.IsRead == false)
+               {
+                   message.IsRead = true;
+                   await MessageService.UpdateMessageAsync(message);
+                   //this does not work properly, i do not have time to make it fully work aaaaaaaaaaa
+               }
+            }
+            return messages;
+        }
+        return null;
+    }
+
+    public async Task<List<ConversationDto>> LoadConversationsAsync()
+    {
+        return await ConversationService.GetConversationsAsync(currentUser.Id);
+    }
+}

@@ -1,0 +1,20 @@
+﻿@using RollToChat.Presentation.Services
+
+
+@inject MessageApiService MessageApiService
+
+<div class="mt-auto">
+    <EditForm Model="@NewMessage" OnSubmit="@FormSubmitted" FormName="CreateMessage">
+     
+        <DataAnnotationsValidator />
+        <div class="d-flex gap-2">
+            <InputText class="form-control" @bind-Value="NewMessage.Content" id="content"></InputText>
+
+            <button class="btn btn-primary rounded-pill" type="submit">
+                <i class="bi bi-chat-fill"></i>
+            </button>
+        </div>
+        <ValidationSummary></ValidationSummary>
+
+    </EditForm>
+</div>

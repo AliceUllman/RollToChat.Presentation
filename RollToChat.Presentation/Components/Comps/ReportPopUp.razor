@@ -1,0 +1,71 @@
+﻿@if (IsVisible)
+{
+    <div class="popUp-backdrop">
+        <div class="popUp-box">
+            <h3>Report Comment</h3>
+            <p>Please describe why you're reporting this comment:</p>
+            <textarea @bind="reportReason"
+                      rows="4"
+                      placeholder="Enter reason..." />
+
+            <div class="popUp-actions">
+                @* 
+                    The disabled attribute is a boolean HTML attribute supported by interactive form elements 
+                    In Blazor, it can be bound to a boolean expression. When true the attribute is added, 
+                    when false Blazor removes it from the Html Element entirely. 
+                    this is because in plain HTML even disabled="false" would still disable the element
+                *@
+                <button @onclick="SubmitReport" disabled="@string.IsNullOrWhiteSpace(reportReason)">
+                    Report Comment
+                </button>
+                <button @onclick="OnCancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .popUp-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+
+    .popUp-box {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        width: 400px;
+        max-width: 90%;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .popUp-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+    }
+</style>
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+
+    private string reportReason = "";
+
+    private async Task SubmitReport()
+    {
+        if (!string.IsNullOrWhiteSpace(reportReason))
+        {
+            await OnSubmit.InvokeAsync(reportReason);
+            reportReason = "";//reset
+        }
+    }
+}

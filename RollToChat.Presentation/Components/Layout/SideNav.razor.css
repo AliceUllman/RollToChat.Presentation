@@ -11,31 +11,21 @@
     padding-top: 16px;
 }
 
-    .side-nav .nav-item {
-        width: 40px;
-        height: 40px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+.side-nav .nav-item {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
 
-        border-left: 1px solid black;
-        border-top: 1px solid black;
-        border-bottom: 1px solid black;
-    }
-
-/*this is more like side nav icon or sumthin*/
-    .side-nav .nav-icon {
-        width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        font-size: 1.2rem;
-        text-decoration: none;
-        color: black;
-    }
-
-.menu-icon:hover {
+.side-nav .nav-item:hover {
     background: #f0f0f0;
 }
+
+.side-nav .nav-link:hover {
+    background: #f0f0f0;
+}
+

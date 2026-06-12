@@ -1,0 +1,91 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Services
+
+@inject ReportApiService ReportService
+@inject CommentApiService CommentService
+@inject AuthenticationStateProvider Auth
+@inject UserManager<ForumUser> UserManager
+
+
+<h3>Reports:</h3>
+<div class="d-flex flex-column overflow-y-auto border rounded p-3" style="height: 100vh;">
+    @foreach(var report in reports)
+    {
+        var reporter = users.FirstOrDefault(u => u.Id == report.ReporterId);
+        var comment = report.ReprotedComment;
+        var commenter = users.FirstOrDefault(u => u.Id == comment.UserId);
+
+         <div class="card border-0 shadow-sm">
+                        <div class="card-body pb-2">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-semibold">Reporter: @reporter.UserName</span>
+                                </div>
+                                <small class="text-muted">@report.CreatedAt.ToString("MMM d, yyyy")</small>
+                            </div>
+                            
+                        </div>
+            
+                        <div class="card-body pt-2 border-top">
+                            <p class="mb-3 fw-semibold">Reason for report:</p>
+                            <small class="mb-3">@report.Reason</small>
+                        </div>
+                        <hr class="my-0" />
+
+                        <div class="card-body pt-2">
+                            <p class="mb-3 fw-semibold">Reported comment:</p>
+                            <CommentCard Comment="@comment" UserName="@commenter.UserName" CurrentUserId="currentUser.Id"/>
+                            <button @onclick="() => DeleteComment(comment.Id, report.Id)">delete</button> 
+                            <button @onclick="() => KeepComment(report.Id)">keep</button>
+                        </div>
+                    </div>
+    }
+</div>
+
+@code {
+    private List<ReportDto> reports { get; set; } = new();
+    private List<ForumUser> users = new();
+    private ForumUser currentUser { get; set; }
+
+    private bool isAdmin;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        var authState = await Auth.GetAuthenticationStateAsync();
+        var claimsPrincipal = authState.User;
+        isAdmin = authState.User.IsInRole("Admin");
+        users = await UserManager.Users.ToListAsync();
+
+        if (claimsPrincipal.Identity.IsAuthenticated && isAdmin)
+        {
+            await LoadReportsAsync();
+            currentUser = await UserManager.GetUserAsync(claimsPrincipal);
+        }
+    }
+
+    private async Task KeepComment(int reportId)
+    {
+        await ReportService.DeleteReportAsync(reportId);
+
+        await LoadReportsAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task DeleteComment(int commentId, int reportId)
+    {
+        await CommentService.DeleteCommentAsync(0, 0, commentId);
+        await ReportService.DeleteReportAsync(reportId);
+
+        await LoadReportsAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+    
+    private async Task LoadReportsAsync()
+    {
+        reports = await ReportService.GetAllReportsAsync() ?? new();
+    }
+}

@@ -2,16 +2,17 @@
 
 @inject CommentApiService CommentApiService
 
-<h3>CommentForm</h3>
-
 <EditForm Model="@NewComment" OnSubmit="@FormSubmitted" FormName="CreateComment">
 
     <DataAnnotationsValidator />
-    <label for="content">CommentContent</label>
-    <InputText @bind-Value="NewComment.Content" id="content"></InputText>
+    <div class="d-flex gap-2">
 
-    <button type="submit">💬</button><!-- i want this button to be inline -->
+        <InputText class="form-control flex-grow-1" @bind-Value="NewComment.Content" id="content"></InputText>
 
+        <button class="btn btn-primary rounded-pill" type="submit">
+            <i class="bi bi-chat-right-fill"></i>
+        </button>
+    </div>
     <ValidationSummary></ValidationSummary>
 
 </EditForm>

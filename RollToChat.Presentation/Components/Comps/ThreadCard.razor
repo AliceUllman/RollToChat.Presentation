@@ -1,0 +1,44 @@
+﻿@using RollToChat.Presentation.Dto
+
+<div class="card mb-3 border-0 shadow-sm" 
+     style="@(IsSelected ? "background-color: #e8f0fe;" : "")"
+     @onclick="() => HandleSelected()">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white"
+                     style="width: 29px; height: 29px; font-size: 12px; font-weight: 500;">
+                    @UserName[0]
+                </div>
+                <span class="fw-500">@UserName</span>
+            </div>
+            <small class="text-muted">@Thread.CreatedAt.ToString("MMM d, yyyy")</small>
+        </div>
+
+        <h6 class="fw-semibold mb-1 medium">@Thread.Title</h6>
+
+        <p class="mb-2 text-muted" style="font-size: 13px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+            @Thread.Content
+        </p>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                <i class="bi bi-chat-left-text me-1"></i>@Thread.CommentCount comments
+            </small>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string UserName { get; set; }
+    [Parameter] public DiscussionThreadDto Thread { get; set; }
+    [Parameter] public string CurrentUserId { get; set; }
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public EventCallback<DiscussionThreadDto> OnSelected { get; set; }
+
+    private async Task HandleSelected()
+    {
+        await OnSelected.InvokeAsync(Thread);
+    }
+
+}

@@ -8,7 +8,7 @@ using RollToChat.Presentation.Services;
 using System.ComponentModel.DataAnnotations;
 using System.Threading;
 
-namespace RollToChat.Presentation.Components.iduno;
+namespace RollToChat.Presentation.Components.Forms;
 
 public partial class DiscussionThreadForm
 {
@@ -17,6 +17,8 @@ public partial class DiscussionThreadForm
     [Parameter] public EventCallback OnSubmitted { get; set; }
 
     private DiscussionThreadModel NewDiscussionThread = new();
+
+    private bool addThreadClicked = false;
 
     private async void FormSubmitted(EditContext editContext)
     {
@@ -35,7 +37,8 @@ public partial class DiscussionThreadForm
 
             await DiscussionThreadApiService.SaveNewDiscussionThreadAsync(SelectedTopicId, apiDiscussionThread);
 
-            Test.msg($"{apiDiscussionThread.Title} saved to topic id {SelectedTopicId}");
+            addThreadClicked = false;
+            NewDiscussionThread = new();
 
             await OnSubmitted.InvokeAsync();//with this i can reload only what needs reloading
             //await InvokeAsync(StateHasChanged);//this would reload entire page
@@ -54,9 +57,9 @@ public class DiscussionThreadModel : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (Title.Length > 50)
+        if (Title.Length > 100)
         {
-            yield return new ValidationResult("Title too long, keep it below 50 characters");
+            yield return new ValidationResult("Title too long, keep it below 100 characters");
         }
 
     }

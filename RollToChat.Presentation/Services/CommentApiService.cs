@@ -24,6 +24,11 @@ public class CommentApiService
         return comments;
     }
 
+    public async Task<List<CommentDto>> GetAllCommentsAsync()
+    {
+        return await _apiClient.ApiGetAsync<List<CommentDto>>(UrlPath(0, 0) + "/all");
+    }
+
     public async Task SaveNewCommentAsync(int topicId, int threadId, CommentDto dto)
     {
         await _apiClient.ApiPostAsync(UrlPath(topicId, threadId), dto);

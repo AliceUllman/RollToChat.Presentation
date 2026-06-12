@@ -12,8 +12,8 @@ using RollToChat.Presentation.Data;
 namespace RollToChat.Presentation.Migrations
 {
     [DbContext(typeof(RollToChattDbContext))]
-    [Migration("20260604112635_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260609085130_first")]
+    partial class first
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

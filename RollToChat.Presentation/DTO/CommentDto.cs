@@ -14,6 +14,7 @@ public class CommentDto
     public DateTime UpdatedAt { get; set; }
     public bool IsPinned { get; set; }
     public bool IsEdited { get; set; }
+    public bool IsReported { get; set; }
 
     public int DiscussionThreadId { get; set; } 
     public string? UserId { get; set; } 

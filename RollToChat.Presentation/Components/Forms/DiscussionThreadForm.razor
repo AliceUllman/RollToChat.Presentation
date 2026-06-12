@@ -4,20 +4,28 @@
 
 @inject DiscussionThreadApiService DiscussionThreadApiService
 
-<h3>DiscussionThreadForm</h3>
 
-<EditForm Model="@NewDiscussionThread" OnSubmit="@FormSubmitted" FormName="CreateDiscussionThread">
 
-    <DataAnnotationsValidator />
-    <label for="title">ThreadTitle</label>
-    <InputText @bind-Value="NewDiscussionThread.Title" id="title"></InputText><br />
 
-    <label for="content">ThreadContent</label>
-    <InputText @bind-Value="NewDiscussionThread.Content" id="content"></InputText><br />
 
-    <button type="submit">submit</button>
+@if (addThreadClicked)
+{
+    <EditForm Model="@NewDiscussionThread" OnSubmit="@FormSubmitted" FormName="CreateDiscussionThread">
 
-    <ValidationSummary></ValidationSummary>
+        <DataAnnotationsValidator />
+        <label for="title">ThreadTitle</label>
+        <InputText @bind-Value="NewDiscussionThread.Title" id="title"></InputText><br />
 
-</EditForm>
+        <label for="content">ThreadContent</label>
+        <InputText @bind-Value="NewDiscussionThread.Content" id="content"></InputText><br />
 
+        <button type="submit">submit</button>
+
+        <ValidationSummary />
+
+    </EditForm>
+}
+else
+{
+    <button @onclick="() => addThreadClicked = true">+</button>
+}

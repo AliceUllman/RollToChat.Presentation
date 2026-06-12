@@ -7,7 +7,7 @@ using RollToChat.Presentation.Dto;
 using RollToChat.Presentation.Services;
 using System.ComponentModel.DataAnnotations;
 
-namespace RollToChat.Presentation.Components.iduno;
+namespace RollToChat.Presentation.Components.Forms;
 
 public partial class TopicForm
 {
@@ -15,6 +15,16 @@ public partial class TopicForm
     [Parameter] public EventCallback OnSubmitted { get; set; }
 
     private TopicModel NewTopic = new();
+
+    private bool addTopicClicked = false;
+    private bool isAdmin;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        isAdmin = authState.User.IsInRole("Admin");
+    }
+
     private async void FormSubmitted(EditContext editContext)
     {
         bool formIsValidated = editContext.Validate();
@@ -29,9 +39,14 @@ public partial class TopicForm
             apiTopic.Description = newTopic.Description ?? "";
             apiTopic.CreatorId = UserId;
 
+            NewTopic = new();
+            addTopicClicked = false;
+
             await TopicApiService.SaveNewTopicAsync(apiTopic);
 
             await OnSubmitted.InvokeAsync();
+
+
         }
     }
 }

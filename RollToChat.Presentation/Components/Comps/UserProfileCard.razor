@@ -1,0 +1,28 @@
+﻿@using RollToChat.Presentation.Data
+
+
+
+<div class="p-3 border-bottom bg-light rounded-top-3">
+    @if (User != null)
+    {
+        <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center"
+                 style="width:42px; height:42px; font-size:1.1rem;">
+                @User.UserName?[0].ToString().ToUpper()
+            </div>
+            <div class="flex-grow-1 text-wrap">
+                <div class="fw-semibold">@User.UserName</div>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary rounded-circle fw-bold" @onclick="OnEditProfile" title="Edit profile">
+                <i class="bi bi-gear-fill"></i>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public ForumUser? User { get; set; }
+    [Parameter] public EventCallback OnEditProfile { get; set; }
+
+
+}

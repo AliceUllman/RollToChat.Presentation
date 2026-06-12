@@ -1,0 +1,30 @@
+﻿@using RollToChat.Presentation.Dto
+
+<div class="card mb-3 border-0 shadow-sm"
+     style="@(IsSelected ? "background-color: #e8f0fe;" : "")"
+     @onclick="() => HandleSelected()">
+    <div class="card-body">
+        <h6 class="fw-semibold mb-1 medium">@Topic.Name</h6>
+
+        @* <p class="mb-2 text-muted" style="font-size: 13px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+            @Topic.Description
+        </p> *@
+
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                <i class="bi bi-chat-left-text me-1"></i>@Topic.ThreadCount threads
+            </small>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public TopicZoneDto Topic { get; set; }
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public EventCallback<TopicZoneDto> OnSelected { get; set; }
+
+    private async Task HandleSelected()
+    {
+        await OnSelected.InvokeAsync(Topic);
+    }
+}

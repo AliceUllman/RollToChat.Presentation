@@ -1,10 +1,13 @@
 ﻿@page "/"
 
 @using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
 @using RollToChat.Presentation.Data
 @using RollToChat.Presentation.Dto
 @using RollToChat.Presentation.Services
-@using RollToChat.Presentation.Components.iduno
+@using RollToChat.Presentation.Components.Forms
+@using RollToChat.Presentation.Components.Comps
+
 
 @inject CommentApiService CommentApiService
 @inject DiscussionThreadApiService DiscussionThreadApiService
@@ -21,69 +24,110 @@
 }
 else
 {
-    <div class="container border">
+    <div class="container">
         <div class="row">
-            <div class="col border">
-                <h3>discussion thread details</h3>
+            <div class="col-5">
+                
+                
                 @if (selectedThread != null && selectedTopic != null)
                 {
-                    <p>selected thread is @selectedThread.Title you can make a comment</p>
-                    <CommentForm 
-                        OnSubmitted="RefreshCommentList" 
-                        DiscussionThreadId="@selectedThread.Id" 
-                        SelectedTopicId="@selectedTopic.Id"
-                        UserId="@currentUser.Id">
-                    </CommentForm>
-                    @foreach (var comment in comments)
-                    {
-                        <div class="card">
-                            <div>
-                                @comment.Content
+
+                    var user = users.FirstOrDefault(u => u.Id == selectedThread.CreatorId);
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body pb-2">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white"
+                                         style="width: 36px; height: 36px; font-size: 14px; font-weight: 500;">
+                                        @user.UserName[0]
+                                    </div>
+                                    <span class="fw-semibold">@user.UserName</span>
+                                </div>
+                                <small class="text-muted">@selectedThread.CreatedAt.ToString("MMM d, yyyy")</small>
                             </div>
+
+                            <h5 class="fw-bold mb-2">@selectedThread.Title</h5>
+                            <p class="mb-3">@selectedThread.Content</p>
+
+                            <small class="text-muted">
+                                <i class="bi bi-chat-left-text me-1"></i>@selectedThread.CommentCount comments
+                            </small>
                         </div>
-                    }
+
+                        <hr class="my-0" />
+
+                        <div class="card-body pt-2">
+                            @foreach (var comment in comments)
+                            {
+                                var commentUser = users.FirstOrDefault(u => u.Id == comment.UserId);
+                                <CommentCard Comment="@comment" CurrentUserId="@currentUser.Id" UserName="@commentUser.UserName" />
+                            }
+
+                            <AuthorizeView Context="Comment">
+                                <Authorized>
+                                    <CommentForm DiscussionThreadId="@selectedThread.Id"
+                                                 SelectedTopicId="@selectedTopic.Id"
+                                                 UserId="@currentUser.Id"
+                                                 OnSubmitted="RefreshCommentList">
+                                    </CommentForm>
+                                </Authorized>
+                            </AuthorizeView>
+                        </div>
+                    </div>
+
+                    
                 }
             </div>
 
-            <div class="col-md-auto border">
-                <h2>discussion threads</h2>
+            <div class="col-5">
                 @if (selectedTopic != null)
                 {
+                    <h4>threads</h4>
                     <p>selected topic is @selectedTopic.Name you can make a thread</p>
-                    <DiscussionThreadForm 
-                        OnSubmitted="RefreshThreadList"
-                        SelectedTopicId="@selectedTopic.Id" 
-                        UserId="@currentUser.Id">
-                    </DiscussionThreadForm>
+                    @* show a + button only if user is logged in then show form if button is pressed, could be in the component*@
+                    <AuthorizeView Context="Thread">
+                        <Authorized>
+                            <DiscussionThreadForm 
+                                SelectedTopicId="@selectedTopic.Id"
+                                UserId="@currentUser.Id"
+                                OnSubmitted="RefreshThreadList">
+                            </DiscussionThreadForm>
+                        </Authorized>
+                    </AuthorizeView>
+                    
 
                     @foreach (var thread in threads)
                     {
-                        <div class="card">
-                            <div class="topic @(thread == selectedThread ? "selected" : "")" @onclick="() => SelectThread(thread)">
-                                @thread.Title
-                            </div>
-                        </div>
+                        var user = users.FirstOrDefault(u => u.Id == thread.CreatorId);
+
+                        <ThreadCard
+                            Thread="thread"
+                            UserName="@(user?.UserName ?? "User not found")"
+                            IsSelected="@(selectedThread == thread)"
+                            OnSelected="SelectThread" />
                     }
                 }
             </div>
-        
-            <div class="col-md-auto border">
-                <h1>Topics</h1>
-                <div class="border">
-                    <TopicForm 
-                        UserId="@currentUser.Id" 
-                        OnSubmitted="RefreshTopicList">
-                    </TopicForm>
-                </div>
+
+            <div class="col-2 border rounded pt-3">
+                <h2>Topics</h2>
+                <div class="overflow-auto" style="height: 80vh; scrollbar-width: none;">
+                @* show a + button only to admins then show topic form if button is pressed, could be in the component*@
+                <AuthorizeView Context="Admin" Roles="Admin">
+                    <Authorized>
+                        <TopicForm 
+                            UserId="@currentUser.Id"
+                            OnSubmitted="RefreshTopicList">
+                        </TopicForm>
+                    </Authorized>
+                </AuthorizeView>
 
                 @foreach (var topic in topics)
                 {
-                    <div class="card">
-                        <div class="topic @(topic == selectedTopic ? "selected" : "")" @onclick="() => SelectTopic(topic)">
-                            @topic.Name
-                        </div>
-                    </div>
+                    <TopicCard Topic="@topic" IsSelected="@(topic == selectedTopic)" OnSelected="SelectTopic"/>
                 }
+                </div>
             </div>
         </div>
     </div>
@@ -93,10 +137,15 @@ else
 @code {
     private DiscussionThreadDto? selectedThread;
     private TopicZoneDto? selectedTopic;
+    //selected comment so user can select a comment to reply to
+
     private List<TopicZoneDto> topics = new();
     private List<DiscussionThreadDto> threads = new();
     private List<CommentDto> comments = new();
+    private List<ForumUser> users = new();
     private ForumUser currentUser;
+
+    private bool isAdmin;
 
     protected override async Task OnInitializedAsync()
     {
@@ -104,46 +153,39 @@ else
         var authState = await Auth.GetAuthenticationStateAsync();
         var claimsPrincipal = authState.User;
 
+        users = await UserManager.Users.ToListAsync();
+
         if (claimsPrincipal.Identity.IsAuthenticated)
         {
             currentUser = await UserManager.GetUserAsync(claimsPrincipal);
+            isAdmin = authState.User.IsInRole("Admin");
         }
     }
 
     private async Task SelectTopic(TopicZoneDto topic)
     {
         selectedTopic = topic;
-        RefreshThreadList();
+        await RefreshThreadList();
     }
-
     private async Task SelectThread(DiscussionThreadDto thread)
     {
         selectedThread = thread;
-        RefreshCommentList();
+        await RefreshCommentList();
     }
 
     async Task RefreshTopicList()
     {
-
         topics = await TopicApiService.GetAllTopicsAsync();
-        Test.msg($"{topics.Count} topics loaded");
-        //selectedTopic = null;
-        //Test.msg($"");
+        await InvokeAsync(StateHasChanged);
     }
     async Task RefreshThreadList()
     {
         threads = await DiscussionThreadApiService.GetThreadsByTopicAsync(selectedTopic.Id);
         await InvokeAsync(StateHasChanged);
-        //selectedTopic = null;
     }
     async Task RefreshCommentList()
     {
         comments = await CommentApiService.GetCommentsByThreadAsync(selectedTopic.Id, selectedThread.Id);
-        //selectedTopic = null;
-    }
-
-    async Task RefreshPage()
-    {
         await InvokeAsync(StateHasChanged);
     }
 }

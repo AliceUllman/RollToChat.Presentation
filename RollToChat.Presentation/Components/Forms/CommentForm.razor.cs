@@ -4,7 +4,7 @@ using RollToChat.Presentation.Dto;
 using RollToChat.Presentation.Services;
 using System.ComponentModel.DataAnnotations;
 
-namespace RollToChat.Presentation.Components.iduno;
+namespace RollToChat.Presentation.Components.Forms;
 
 public partial class CommentForm
 {
@@ -31,8 +31,7 @@ public partial class CommentForm
 
             await CommentApiService.SaveNewCommentAsync(SelectedTopicId, DiscussionThreadId, apiComment);
 
-            await OnSubmitted.InvokeAsync();//with this i can reload only what needs reloading
-            //await InvokeAsync(StateHasChanged);//this would reload entire page
+            await OnSubmitted.InvokeAsync();
         }
     }
 }
@@ -40,10 +39,8 @@ public partial class CommentForm
 public class CommentModel : IValidatableObject
 {
 
-    [Required(ErrorMessage = "Don't forget to add comment content")]
+    [Required(ErrorMessage = "can't make empty comment")]
     public string Content { get; set; }
-    //george says: rules no now, yes later
-
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (Content.Length > 300)

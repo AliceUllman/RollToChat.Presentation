@@ -17,6 +17,20 @@ public class DiscussionThreadDto
     public bool IsLocked { get; set; }
     public string? CreatorId { get; set; }
     public int TopicZoneId { get; set; }
-    public int CommentCount { get; set; }
+    public int CommentCount { get; set; } //need to make a comment counter
+
+    //First comment maybe?
 
 }
+
+//new DiscussionThreadDto{
+//      Id
+//      Title 
+//      Content
+//      CreatedAt
+//      UpdatedAt
+//      IsPinned
+//      IsLocked
+//      CreatorId
+//      TopicZoneId
+//      CommentCount 

@@ -1,0 +1,71 @@
+﻿@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Dto
+
+<div class="card mb-3 border-0 shadow-sm m-1"
+     style="@(IsSelected ? "background-color: #e8f0fe;" : "")"
+    @onclick="() => HandleSelect()">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-2">
+                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white"
+                     style="width: 29px; height: 29px; font-size: 12px; font-weight: 500;">
+                        @OtherUserName[0]
+                </div>
+                <span class="fw-500">@OtherUserName</span>
+            </div>
+            <small class="text-muted" style="font-size: 0.75rem;">Chat started: @Conversation.CreatedAt.ToString("MMM d, yyyy")</small>
+        </div>
+        @* @if (Conversation.LastMessage != null)
+        {
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-truncate">@OtherUserName</span>
+                <small class="@(IsSelected ? "" : "text-muted") text-nowrap ms-2">
+                    @FormatTimestamp(Conversation.LastMessage.UpdatedAt)
+                </small>
+            </div>
+            <div class="mt-1">
+                <small class="text-truncate @(IsSelected ? "" : "text-muted")">
+                    @(Conversation.LastMessage.SenderId == CurrentUser.Id ? "You" : OtherUserName): @Conversation.LastMessage.Content
+                </small>
+            </div>
+        }
+        else
+        {
+            <small class="text-truncate @(IsSelected ? "" : "text-muted")">
+                Say hello to @OtherUserName!
+            </small>
+        } *@
+
+        <small class="text-truncate @(IsSelected ? "" : "text-muted")">
+            Say hello to @OtherUserName!
+        </small>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                <i class="bi bi-chat-left-text me-1"></i>@Conversation.UnreadCount unread
+            </small>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public ConversationDto Conversation { get; set; } = default!;
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public EventCallback<ConversationDto> OnSelect { get; set; }
+    [Parameter] public ForumUser CurrentUser { get; set; }
+    [Parameter] public string OtherUserName { get; set; }
+
+
+    private async Task HandleSelect()
+    {
+        await OnSelect.InvokeAsync(Conversation);
+    }
+
+    private static string FormatTimestamp(DateTime dt)//AI
+    {
+        var now = DateTime.Now;
+        if (dt.Date == now.Date) return dt.ToString("HH:mm");
+        if (dt.Date == now.Date.AddDays(-1)) return "Yesterday";
+        return dt.ToString("dd MMM");
+    }
+}

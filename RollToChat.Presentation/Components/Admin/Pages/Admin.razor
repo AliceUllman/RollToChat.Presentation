@@ -1,5 +1,117 @@
-﻿<h3>Admin</h3>
+﻿@page "/Admin"
+
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore;
+@using RollToChat.Presentation.Dto
+@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Services
+@using RollToChat.Presentation.Components.Admin
+@using RollToChat.Presentation.Components.Comps
+
+@inject UserManager<ForumUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+@rendermode InteractiveServer
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <p><em>@statusMessage</em></p>
+}
+
+<h3>Admin Page</h3>
+@if (currentUser == null)
+{
+    @* something went wrong, user is null*@
+}
+else if(IsAdmin())
+{
+    <div class="container">
+        <div class="row">
+            <div class="col-6">
+                <button @onclick="() => TakeAwayUserAdmin(currentUser)">I don't want to be admin anymore</button>
+            </div>
+            <div class="col-6">
+                <ReportsList />
+            </div>
+        </div>
+    </div>
+        
+            
+    
+    
+}
+else
+{
+    <p>hello @currentUser.UserName</p>
+    <button @onclick="() => MakeUserAdmin(currentUser)">Make Me Admin</button>
+}
+
+
+
+@* 
+    - show a big button for make me admin
+    - show all registered users 
+    - show list with reports
+    - allow report to be resolved?
+    - only show path if user is admin
+*@
 
 @code {
+    private ForumUser? currentUser;
+    private List<ForumUser> allUsers = new();
+    private List<string> adminIds = new();
+    private string? statusMessage;
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+        if (authState.User.Identity.IsAuthenticated)
+        {
+            currentUser = await UserManager.GetUserAsync(authState.User);
+            allUsers = await UserManager.Users.ToListAsync() ?? new List<ForumUser>();
+            await LoadAdminIds();
+        }
+    }
+
+    private async Task LoadAdminIds()
+    {
+        foreach (var u in allUsers)
+        {
+            if (await UserManager.IsInRoleAsync(u, "Admin"))
+            {
+                adminIds.Add(u.Id);
+            }
+        }
+    }
+
+    private bool IsAdmin()
+    {
+        if (adminIds.Contains(currentUser.Id))
+        {
+            return true;
+        }
+        return false;
+    }
+
+    private async Task<bool> IsAdmin(ForumUser user)
+    {
+        return await UserManager.IsInRoleAsync(user, "Admin");
+    }
+
+    private async Task MakeUserAdmin(ForumUser user)
+    {
+        await UserManager.AddToRoleAsync(user, "Admin");
+        statusMessage = $"{user.UserName} is now admin";
+        await LoadAdminIds();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task TakeAwayUserAdmin(ForumUser user)
+    {
+        await UserManager.RemoveFromRoleAsync(user, "Admin");
+        statusMessage = $"{user.UserName} is no longer admin";
+        await LoadAdminIds();
+        await InvokeAsync(StateHasChanged);
+    }
 }

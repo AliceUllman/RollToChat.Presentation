@@ -20,11 +20,16 @@ public class Program
 
         //Dependency Injection here
         builder.Services.AddScoped<IApiClient, ApiClient>();
+
         builder.Services.AddScoped<FriendApiService>();
         builder.Services.AddScoped<UserApiService>();
         builder.Services.AddScoped<TopicApiService>();
         builder.Services.AddScoped<DiscussionThreadApiService>();
         builder.Services.AddScoped<CommentApiService>();
+        builder.Services.AddScoped<ReportApiService>();
+        builder.Services.AddScoped<ConversationApiService>();
+        builder.Services.AddScoped<MessageApiService>();
+
 
         builder.Services.AddHttpClient("ApiClient", client =>
         {
@@ -70,8 +75,6 @@ public class Program
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             if (!await roleManager.RoleExistsAsync("Admin"))
                 await roleManager.CreateAsync(new IdentityRole("Admin"));
-            if (!await roleManager.RoleExistsAsync("Moderator"))
-                await roleManager.CreateAsync(new IdentityRole("Moderator"));
         }
 
         // Configure the HTTP request pipeline.

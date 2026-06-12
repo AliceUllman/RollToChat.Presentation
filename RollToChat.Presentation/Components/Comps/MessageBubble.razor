@@ -1,0 +1,18 @@
+﻿@using RollToChat.Presentation.Data
+@using RollToChat.Presentation.Dto
+
+<div class="d-flex @(sentByCurrentUser ? "justify-content-end" : "justify-content-start") p-1">
+    <div class="p-2 px-3 rounded-3 @(sentByCurrentUser ? "bg-primary text-white" : "bg-light border")"
+         style="max-width:70%;">
+        <div>@Message.Content</div>
+        <div class="@(sentByCurrentUser ? "text-white-50" : "text-muted")" style="font-size:0.7rem; text-align:end;">
+            @Message.TimeStamp.ToString("HH:mm")
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public PrivateMessageDto Message { get; set; }
+    [Parameter] public bool sentByCurrentUser { get; set; }
+    [Parameter] public string UserName { get; set; }
+}

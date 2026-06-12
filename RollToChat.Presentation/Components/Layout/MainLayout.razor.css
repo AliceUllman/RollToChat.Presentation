@@ -5,6 +5,11 @@
     min-height: 100vh;
 }
 
+.scrollable {
+    flex: 1;
+    overflow-y: auto;
+}
+
 #site-header {
     height: 100px;
     display: flex;

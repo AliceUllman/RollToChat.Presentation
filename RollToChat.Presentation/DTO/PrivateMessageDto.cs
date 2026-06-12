@@ -16,8 +16,8 @@ namespace RollToChat.Presentation.Dto
         public bool IsEdited { get; set; }
         public bool IsRead { get; set; }
 
-        public string SenderId { get; set; } 
-        public string? ReceiverId { get; set; }
+        public string? SenderId { get; set; }
+        public int? ConversationId { get; set; }
         public int? GroupId { get; set; }
         public MessageSnippetDto? ReplyTo { get; set; }
     }
