@@ -1,14 +1,12 @@
 ﻿.side-nav {
     width: 60px;
     position: sticky;
-    top: 100px;
+    top: 50px;
     height: calc(100vh - 150px);
     border-right: 1px solid #ccc;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    align-items: center;
-    padding-top: 16px;
 }
 
 .side-nav .nav-item {
@@ -28,4 +26,5 @@
 .side-nav .nav-link:hover {
     background: #f0f0f0;
 }
+
 

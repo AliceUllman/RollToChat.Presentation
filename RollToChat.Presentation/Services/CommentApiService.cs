@@ -1,13 +1,15 @@
 ﻿using RollToChat.Presentation.Api;
 using RollToChat.Presentation.Dto;
 using System.ComponentModel.Design;
+using System.Threading;
 
 namespace RollToChat.Presentation.Services;
 
 public class CommentApiService
 {
-    private string UrlPath(int topicId, int threadId) => $"api/topics/{topicId}/threads/{threadId}/comments";
-    private string UrlPath(int topicId, int threadId, int commentId) => $"api/topics/{topicId}/threads/{threadId}/comments/{commentId}";
+    private string UrlPath() => $"api/comments";
+    private string UrlPath(int commentId) => $"api/comments/{commentId}";
+    private string UrlPathThread(int threadId) => $"api/comments/thread/{threadId}";
 
     private readonly IApiClient _apiClient;
     public CommentApiService(IApiClient apiClient)
@@ -16,9 +18,9 @@ public class CommentApiService
     }
 
     //GetAllCommentsAsync
-    public async Task<List<CommentDto>> GetCommentsByThreadAsync(int topicId, int threadId)
+    public async Task<List<CommentDto>> GetCommentsByThreadAsync(int threadId)
     {
-        var comments = await _apiClient.ApiGetAsync<List<CommentDto>>(UrlPath(topicId, threadId));
+        var comments = await _apiClient.ApiGetAsync<List<CommentDto>>(UrlPathThread(threadId));
         if (comments == null)
             return new List<CommentDto>();
         return comments;
@@ -26,21 +28,21 @@ public class CommentApiService
 
     public async Task<List<CommentDto>> GetAllCommentsAsync()
     {
-        return await _apiClient.ApiGetAsync<List<CommentDto>>(UrlPath(0, 0) + "/all");
+        return await _apiClient.ApiGetAsync<List<CommentDto>>(UrlPath());
     }
 
-    public async Task SaveNewCommentAsync(int topicId, int threadId, CommentDto dto)
+    public async Task SaveNewCommentAsync(CommentDto dto)
     {
-        await _apiClient.ApiPostAsync(UrlPath(topicId, threadId), dto);
+        await _apiClient.ApiPostAsync(UrlPath(), dto);
     }
 
-    public async Task UpdateCommentAsync(int topicId, int threadId, CommentDto dto)
+    public async Task UpdateCommentAsync(CommentDto dto)
     {
-        await _apiClient.ApiPutAsync(UrlPath(topicId, threadId, dto.Id), dto);
+        await _apiClient.ApiPutAsync(UrlPath(), dto);
     }
 
-    public async Task DeleteCommentAsync(int topicId, int threadId, int commentId)
+    public async Task DeleteCommentAsync(int commentId)
     {
-        await _apiClient.ApiDeleteAsync(UrlPath(topicId, threadId, commentId));
+        await _apiClient.ApiDeleteAsync(UrlPath(commentId));
     }
 }

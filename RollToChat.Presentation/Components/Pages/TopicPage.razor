@@ -17,7 +17,6 @@
 
 @rendermode InteractiveServer
 
-<PageTitle>Topic</PageTitle>
 @if(currentUser == null)
 {
     <p>login to see topics</p>
@@ -27,14 +26,13 @@ else
     <div class="container">
         <div class="row">
             <div class="col-5">
-                
-                
                 @if (selectedThread != null && selectedTopic != null)
                 {
 
                     var user = users.FirstOrDefault(u => u.Id == selectedThread.CreatorId);
 
                     <div class="card border-0 shadow-sm">
+                        @* vvv this could be a component vvv *@
                         <div class="card-body pb-2">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div class="d-flex align-items-center gap-2">
@@ -113,7 +111,7 @@ else
             <div class="col-2 border rounded pt-3">
                 <h2>Topics</h2>
                 <div class="overflow-auto" style="height: 80vh; scrollbar-width: none;">
-                @* show a + button only to admins then show topic form if button is pressed, could be in the component*@
+
                 <AuthorizeView Context="Admin" Roles="Admin">
                     <Authorized>
                         <TopicForm 
@@ -125,7 +123,10 @@ else
 
                 @foreach (var topic in topics)
                 {
-                    <TopicCard Topic="@topic" IsSelected="@(topic == selectedTopic)" OnSelected="SelectTopic"/>
+                    <TopicCard 
+                        Topic="@topic" 
+                        IsSelected="@(topic == selectedTopic)" 
+                        OnSelected="SelectTopic"/>
                 }
                 </div>
             </div>
@@ -185,7 +186,7 @@ else
     }
     async Task RefreshCommentList()
     {
-        comments = await CommentApiService.GetCommentsByThreadAsync(selectedTopic.Id, selectedThread.Id);
+        comments = await CommentApiService.GetCommentsByThreadAsync(selectedThread.Id);
         await InvokeAsync(StateHasChanged);
     }
 }

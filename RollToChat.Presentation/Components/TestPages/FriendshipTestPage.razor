@@ -101,8 +101,6 @@ else
     private async Task LoadFriendships()
     {
         friendships = await FriendshipService.GetUserFriendsAsync(currentUser.Id);
-        Test.msg("user friendships loaded");
-        Test.msg(friendships);
     }
 
     private async Task AddFriend(string friendId)
@@ -110,7 +108,6 @@ else
         try
         {
             await FriendshipService.SaveNewFriendshipAsync(currentUser.Id, friendId);
-            Test.msg("AddFriend tried to use SaveNewFriendshipAsync");
             statusMessage = $"Friendship created with {friendId}";
             await LoadFriendships();
         }
@@ -124,6 +121,4 @@ else
     {
         statusMessage = "button works";
     }
-
-
 }

@@ -18,7 +18,6 @@ public class FriendApiService
         var friendships = await _apiClient.ApiGetAsync<List<FriendshipDto>>(UriPath(userId));
         if (friendships == null)
         {
-            Test.msg("nullresponse");
             return new List<FriendshipDto>();
         }
         return friendships;
@@ -26,7 +25,6 @@ public class FriendApiService
 
     public async Task SaveNewFriendshipAsync(string userId, string friendId)
     {
-        Test.msg("SaveNewFriendshipAsync used");
         await _apiClient.ApiPostAsync(UriPath(userId), friendId);
     }
 
