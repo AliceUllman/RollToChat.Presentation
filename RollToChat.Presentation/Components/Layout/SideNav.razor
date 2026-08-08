@@ -1,52 +1,58 @@
 ﻿@implements IDisposable
 @inject NavigationManager NavigationManager
 
-<div class="side-nav-scrollable">
-    <nav class="side-nav">
-        <AuthorizeView>
-            <Authorized>
-                <div class="nav-item px-3 rounded-pill"  >
-                    <NavLink class="nav-link " href="/Account/Manage" title="Manage Account" style="color: black;">
-                        <i class="bi bi-person-circle"></i>
-                        
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3 rounded-pill" >
-                    <NavLink class="nav-link " href="/private-messages" title="Messages" style="color: black;">
-                        <span style="position: relative; display: inline-block;">
-                            <i class="bi bi-chat"
-                               onmouseover="this.className='bi bi-chat-dots'"
-                               onmouseout="this.className='bi bi-chat'">
-                            </i>
-                            @* <span class="badge bg-danger rounded-pill" style="position: absolute; bottom: 0; right: -8px; font-size: 10px;">3</span> *@
-                        </span>
-                    </NavLink>
-                </div>
-            </Authorized>
-            <NotAuthorized>
-                <div class="nav-item px-3 rounded-pill" >
-                    <NavLink class="nav-link " href="Account/Register" title="Register Account" style="color: black;">
-                        <i class="bi bi-person"
-                           onmouseover="this.className='bi bi-person-add'"
-                           onmouseout="this.className='bi bi-person'">
+<nav class="side-nav sticky-top">
+    <AuthorizeView>
+        <Authorized>
+            <div class="nav-item rounded-pill"  >
+                <NavLink class="nav-link " href="/Account/Manage" title="Manage Account" style="color: black;">
+                    <i class="bi bi-person-circle"></i>
+                </NavLink>
+            </div>
+            <div class="nav-item rounded-pill" >
+                <NavLink class="nav-link " href="/private-messages" title="Messages" style="color: black;">
+                    <span style="position: relative; display: inline-block;">
+                        <i class="bi bi-chat"
+                            onmouseover="this.className='bi bi-chat-dots'"
+                            onmouseout="this.className='bi bi-chat'">
                         </i>
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3 rounded-pill" >
-                    <NavLink class="nav-icon" href="/Account/Login" title="Login" style="color: black;">
+                    </span>
+                </NavLink>
+            </div>
+            <div class="nav-item rounded-pill">
+                <form action="Account/Logout" method="post">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                    <button type="submit" class="nav-link" title="Log Out"  style="color: black;">
                         <i class="bi bi-door-closed-fill"
                            onmouseover="this.className='bi bi-door-open-fill'"
                            onmouseout="this.className='bi bi-door-closed-fill'">
                         </i>
-                    </NavLink>
-                </div>
-            </NotAuthorized>
-        </AuthorizeView>
-        <style>
+                    </button>
+                </form>
+            </div>
+        </Authorized>
+        <NotAuthorized>
+            <div class="nav-item px-3 rounded-pill" >
+                <NavLink class="nav-link " href="Account/Register" title="Register Account" style="color: black;">
+                    <i class="bi bi-person"
+                        onmouseover="this.className='bi bi-person-add'"
+                        onmouseout="this.className='bi bi-person'">
+                    </i>
+                </NavLink>
+            </div>
+            <div class="nav-item px-3 rounded-pill" >
+                <NavLink class="nav-icon" href="/Account/Login" title="Login" style="color: black;">
+                    <i class="bi bi-door-closed-fill"
+                        onmouseover="this.className='bi bi-door-open-fill'"
+                        onmouseout="this.className='bi bi-door-closed-fill'">
+                    </i>
+                </NavLink>
+            </div>
+        </NotAuthorized>
+    </AuthorizeView>
+</nav>
 
-        </style>
-    </nav>
-</div>
 
 @code {
     private string? currentUrl;

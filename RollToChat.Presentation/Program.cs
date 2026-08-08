@@ -15,7 +15,6 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        // Add services to the container.
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
         //Dependency Injection here
@@ -36,6 +35,7 @@ public class Program
             client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]);
         });
 
+        //Authentication
         builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddScoped<IdentityUserAccessor>();
         builder.Services.AddScoped<IdentityRedirectManager>();
@@ -48,18 +48,15 @@ public class Program
         })
         .AddIdentityCookies();
 
+        //Identity DbConnection
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-        builder.Services.AddDbContext<RollToChattDbContext>(options =>
-            options.UseSqlServer(connectionString));
+        builder.Services.AddDbContext<RollToChattDbContext>(options => options.UseSqlServer(connectionString));
 
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-        //setting these values to false for now
-        builder.Services.AddIdentityCore<ForumUser>(options =>
-        {
-            options.SignIn.RequireConfirmedAccount = false;
-            options.User.RequireUniqueEmail = false;
-        })
+        //Identity
+        builder.Services.AddIdentityCore<ForumUser>(options =>{ options.SignIn.RequireConfirmedAccount = false;})
+
         .AddRoles<IdentityRole>()
         .AddEntityFrameworkStores<RollToChattDbContext>()
         .AddSignInManager()
@@ -70,6 +67,7 @@ public class Program
 
         var app = builder.Build();
 
+        //Adding some default roles
         using (var scope = app.Services.CreateScope())
         {
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
@@ -77,6 +75,7 @@ public class Program
                 await roleManager.CreateAsync(new IdentityRole("Admin"));
         }
 
+        // Don't fully understand what happens here vvv
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
@@ -89,6 +88,7 @@ public class Program
             app.UseHsts();
         }
 
+        // Api http
         app.UseHttpsRedirection();
 
         app.UseAntiforgery();

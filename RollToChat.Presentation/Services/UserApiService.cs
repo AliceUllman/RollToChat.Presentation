@@ -28,7 +28,7 @@ public class UserApiService
         return user;
     }
 
-    public async Task<List<UserDto>> GetAllUsersAsync()//is this right?
+    public async Task<List<UserDto>> GetAllUsersAsync()
     {
         return await _apiClient.ApiGetAsync<List<UserDto>>(UrlPath());
     }
@@ -40,13 +40,13 @@ public class UserApiService
 
     public async Task UpdateUserAsync(ForumUser user)
     {
-        // Should update via Identity then sync to API
+        // Should update via Identity first then sync to API
         throw new NotImplementedException();
     }
 
     public async Task DeleteUserAsync(string userId)
     {
-        // Should delete via Identity then sync to API
+        // Should delete via Identity first then sync to API
         throw new NotImplementedException();
     }
 }

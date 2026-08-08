@@ -77,7 +77,7 @@
 
     private async Task DeleteComment(int commentId, int reportId)
     {
-        await CommentService.DeleteCommentAsync(0, 0, commentId);
+        await CommentService.DeleteCommentAsync(commentId);
         await ReportService.DeleteReportAsync(reportId);
 
         await LoadReportsAsync();
